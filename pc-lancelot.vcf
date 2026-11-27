@@ -1,9 +1,7 @@
 BEGIN:VCARD
 VERSION:3.0
-N:Ministry;PC Lancelot;;;
-FN:PC Lancelot Ministry
-ORG:PC Lancelot Ministry
+N:;PC Lancelot;;;
+FN:PC Lancelot
 TEL;TYPE=CELL,VOICE:+17132573572
 URL:https://pclancelot.com
-NOTE:Weekly Bible study and daily inspiration. It will end in praise!
 END:VCARD
