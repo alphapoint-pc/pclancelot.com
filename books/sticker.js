@@ -14,6 +14,7 @@
   '@keyframes cfBob{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-6px)}}'+
   '@media(max-width:560px){#cfSticker{max-width:250px;left:10px;bottom:10px}#cfSticker img{width:44px;height:70px}#cfSticker .h{font-size:.92rem}}'+
   '@media(prefers-reduced-motion:reduce){#cfSticker.on{animation:none}}';
+  css.textContent+='#cfSticker .h,#cfSticker .s{display:block}';
   document.head.appendChild(css);
   var a=document.createElement('a');
   a.id='cfSticker';a.href='/books/';a.setAttribute('aria-label','New free book: The Compelling Force');
