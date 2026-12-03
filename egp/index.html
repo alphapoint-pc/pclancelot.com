@@ -21,6 +21,14 @@ h1,h2,h3{font-family:'Oswald',sans-serif;letter-spacing:.5px;line-height:1.2}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .narrow{max-width:760px;margin:0 auto;padding:0 20px}
 /* nav */
+nav.site{background:#040b0c;border-bottom:1px solid rgba(0,192,192,.14)}
+nav.site .in{display:flex;align-items:center;gap:2px 4px;max-width:1040px;margin:0 auto;padding:4px 12px;flex-wrap:wrap;font-size:.78rem}
+nav.site a{color:#9fc4c7;padding:4px 8px;border-radius:999px}
+nav.site a:hover{color:#fff;background:rgba(0,192,192,.12);text-decoration:none}
+nav.site a.logo{color:#fff;font-weight:700;margin-right:6px}
+nav.site a.cta{margin-left:auto;color:var(--gold)}
+@media(max-width:640px){nav.site .in{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap}nav.site a.cta{margin-left:0}}
+nav.top{top:0}
 nav.top{position:sticky;top:0;z-index:30;background:rgba(6,15,16,.92);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,192,192,.18)}
 nav.top .in{display:flex;align-items:center;gap:6px 14px;max-width:1040px;margin:0 auto;padding:8px 16px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-family:'Oswald';font-weight:600;letter-spacing:1px;color:#fff}
@@ -160,6 +168,7 @@ footer{border-top:1px solid rgba(0,192,192,.18);padding:30px 0;color:var(--grey)
 </style>
 </head>
 <body>
+<nav class="site" aria-label="PC Lancelot site"><div class="in"><a class="logo" href="/">PC Lancelot</a><a href="/">Home</a><a href="/livestream">Live Stream</a><a href="/about">About</a><a href="/community">Prayer Circle</a><a href="/testimony">Testimony</a><a href="/contact">Contact</a><a href="/events">Day of Visitation</a><a href="/discipleship">New Believer</a><a class="cta" href="/prayer">Submit Prayer</a></div></nav>
 <nav class="top"><div class="in">
   <a class="brand" href="#/"><i>EGP</i><span>Equipping God&#39;s People<small>Loosed for a Purpose</small></span></a>
   <div class="links" id="navlinks"></div>
@@ -202,7 +211,7 @@ function percentDone(){var n=0;C.modules.forEach(function(m){var s=S.subs[m.id];
 
 /* ---------- nav ---------- */
 function nav(){
-  var h='<a href="#/">Home</a><a href="#/modules">Modules</a><a href="#/downloads">Downloads</a>';
+  var h='<a href="#/">EGP Home</a><a href="#/modules">Modules</a><a href="#/downloads">Downloads</a>';
   if(S.user){
     if(S.user.role==='teacher')h+='<a href="#/teacher">Teacher</a>';
     else h+='<a href="#/dashboard">My Progress</a>';
@@ -371,7 +380,7 @@ function vCertificate(){
   if(!S.user)return needLogin('#/certificate');
   if(percentDone()<C.modules.length)return '<div class="narrow"><div class="msg info" style="margin-top:30px">Finish and pass all '+C.modules.length+' modules to unlock your certificate.</div></div>';
   var last='';C.modules.forEach(function(m){var s=S.subs[m.id];if(s&&s.gradedAt&&s.gradedAt>last)last=s.gradedAt;});
-  return '<div class="wrap"><div class="cert"><div style="letter-spacing:.3em;font-size:.9rem;color:#b8892a">PC LANCELOT</div><h1>CERTIFICATE OF COMPLETION</h1><p>This certifies that</p><div class="nm">'+esc(S.user.name)+'</div><p>has completed all fourteen modules of the discipleship program</p><p style="font-size:1.6rem"><strong>Loosed for a Purpose</strong></p><p style="font-style:italic">“The Lord hath need of him.” Luke 19:31</p><p style="color:#666;font-size:.95rem">'+dt(last||new Date())+'</p></div><div class="btns noprint" style="justify-content:center"><button class="btn pri" data-act="print">Print or save as PDF</button></div></div>';
+  return '<div class="wrap"><div class="cert"><div style="letter-spacing:.3em;font-size:.9rem;color:#b8892a">PC LANCELOT</div><h1>CERTIFICATE OF COMPLETION</h1><p>This certifies that</p><div class="nm">'+esc(S.user.name)+'</div><p>has completed all fourteen modules of the Equipping God&#39;s People (EGP) program</p><p style="font-size:1.6rem"><strong>Loosed for a Purpose</strong></p><p style="font-style:italic">“The Lord hath need of him.” Luke 19:31</p><p style="color:#666;font-size:.95rem">'+dt(last||new Date())+'</p></div><div class="btns noprint" style="justify-content:center"><button class="btn pri" data-act="print">Print or save as PDF</button></div></div>';
 }
 function vDownloads(){
   var f=C.full;
