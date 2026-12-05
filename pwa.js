@@ -28,12 +28,13 @@
     bar.querySelector('.go').onclick=function(){install();};
     bar.querySelector('.x').onclick=function(){hideBar();ls(KEY,String(Date.now()));};
     sheet=document.createElement('div');sheet.id='pclSheet';
-    var chromeIOS=/CriOS|EdgiOS|FxiOS/.test(ua), ipad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), top=chromeIOS||ipad;
-    sheet.innerHTML='<div class="box"><h3>Add to Home Screen</h3><ol>'+
-     '<li><i>1</i><span>Tap <b>Share</b> '+SHARE+(top?' (top right)':' (bottom of screen)')+'</span></li>'+
-     '<li><i>2</i><span>Tap <b>Add to Home Screen</b> '+PLUS+'</span></li>'+
-     '<li><i>3</i><span>Tap <b>Add</b></span></li></ol><button class="ok" type="button">Got it</button></div>'+
-     '<div id="pclArrow" class="'+(top?'up':'')+'" style="'+(top?'top:calc(8px + env(safe-area-inset-top));right:10px':'bottom:calc(14px + env(safe-area-inset-bottom));left:50%;margin-left:-32px')+'">'+(top?'&uarr;':'&darr;')+'<small style="'+(top?'right:72px;top:20px':'bottom:72px;left:50%;transform:translateX(-50%)')+'">Share</small></div>';
+    var chromeIOS=/CriOS|EdgiOS|FxiOS/.test(ua), ipad=/iPad/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), top=chromeIOS||ipad||isAndroid;
+    var steps=isAndroid?
+     '<li><i>1</i><span>Tap the <b>menu</b> <b>&#8942;</b> (top right)</span></li><li><i>2</i><span>Tap <b>Install app</b> or <b>Add to Home screen</b> '+PLUS+'</span></li>':
+     '<li><i>1</i><span>Tap <b>Share</b> '+SHARE+(top?' (top right)':' (bottom of screen)')+'</span></li><li><i>2</i><span>Tap <b>Add to Home Screen</b> '+PLUS+'</span></li>';
+    sheet.innerHTML='<div class="box"><h3>'+(isAndroid?'Install the app':'Add to Home Screen')+'</h3><ol>'+steps+
+     '<li><i>3</i><span>Tap <b>'+(isAndroid?'Install':'Add')+'</b></span></li></ol><button class="ok" type="button">Got it</button></div>'+
+     '<div id="pclArrow" class="'+(top?'up':'')+'" style="'+(top?'top:calc(8px + env(safe-area-inset-top));right:10px':'bottom:calc(14px + env(safe-area-inset-bottom));left:50%;margin-left:-32px')+'">'+(top?'&uarr;':'&darr;')+'<small style="'+(top?'right:72px;top:20px':'bottom:72px;left:50%;transform:translateX(-50%)')+'">'+(isAndroid?'Menu':'Share')+'</small></div>';
     document.body.appendChild(sheet);
     sheet.querySelector('.ok').onclick=function(){sheet.classList.remove('show');};
     sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.classList.remove('show');});
@@ -45,13 +46,16 @@
     build();hideBar();sheet.classList.add('show');
   }
   window.pcInstall=install;
+  window.pcInstallBanner=function(){if(standalone())return;build();bar.classList.remove('show');setTimeout(function(){bar.classList.add('show');},30);};
+  function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:99999;background:#14213D;color:#fff;padding:14px 16px;border-radius:12px;font:600 15px Inter,system-ui,sans-serif;text-align:center;max-width:520px;margin:0 auto';document.body.appendChild(d);setTimeout(function(){d.remove();},6000);}
   function recently(){var t=parseInt(ls(KEY)||'0',10);return t&&(Date.now()-t)<14*864e5;}
   function wireLinks(){
     var on=!standalone()&&(!!dp||isIOS);
+    [].forEach.call(document.querySelectorAll('[data-install-menu]'),function(a){a.style.display=standalone()?'none':'';});
     [].forEach.call(document.querySelectorAll('[data-install]'),function(a){a.style.display=on?'':'none';if(!a._w){a._w=1;a.addEventListener('click',function(e){e.preventDefault();install();});}});
   }
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;wireLinks();if(!standalone()&&!recently())setTimeout(showBar,2500);});
-  window.addEventListener('appinstalled',function(){hideBar();dp=null;wireLinks();});
+  window.addEventListener('appinstalled',function(){hideBar();dp=null;wireLinks();toast('Installed! Open PC Lancelot from your home screen.');});
   document.addEventListener('DOMContentLoaded',function(){
     wireLinks();
     if(standalone())return;
