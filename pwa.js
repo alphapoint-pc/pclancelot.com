@@ -15,7 +15,7 @@
   '#pclSheet .box{background:#fff;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px;padding:20px 18px;animation:pclUp .3s ease}@keyframes pclUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}'+
   '#pclSheet h3{margin:0 0 12px;font-size:20px;color:#14213D}#pclSheet ol{list-style:none;margin:0 0 16px;padding:0}#pclSheet li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:11px 0;border-top:1px solid #E3EAF6;font-size:15px;color:#1F2A44}'+
   '#pclSheet li i{font-style:normal;width:28px;height:28px;border-radius:50%;background:#1E40AF;color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}#pclSheet svg{vertical-align:-4px}'+
-  '#pclSheet .pclPic{flex:0 0 100%;background:#F1F5FB;border-radius:12px;padding:6px 4px}#pclSheet .pclPic svg{width:100%;height:auto;display:block;overflow:visible}#pclSheet .ok{width:100%;background:#1E40AF;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:16px;cursor:pointer}#pclArrow{position:fixed;z-index:99996;width:64px;height:64px;border-radius:50%;background:#EDB93A;color:#14213D;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:pclBounce 1s ease-in-out infinite;pointer-events:none}@keyframes pclBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}#pclArrow.up{animation-name:pclBounceUp}@keyframes pclBounceUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}#pclArrow small{position:absolute;white-space:nowrap;font-size:14px;font-weight:700;background:#fff;color:#14213D;padding:5px 10px;border-radius:8px}';
+  '#pclSheet .pclPic{flex:0 0 100%;background:#F1F5FB;border-radius:12px;padding:6px 4px}#pclSheet .pclPic img{width:100%;height:auto;display:block;border-radius:8px}#pclSheet .pclPic svg{width:100%;height:auto;display:block;overflow:visible}#pclSheet .ok{width:100%;background:#1E40AF;color:#fff;border:0;border-radius:12px;padding:14px;font-weight:700;font-size:16px;cursor:pointer}#pclArrow{position:fixed;z-index:99996;width:64px;height:64px;border-radius:50%;background:#EDB93A;color:#14213D;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.35);animation:pclBounce 1s ease-in-out infinite;pointer-events:none}@keyframes pclBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(12px)}}#pclArrow.up{animation-name:pclBounceUp}@keyframes pclBounceUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}#pclArrow small{position:absolute;white-space:nowrap;font-size:14px;font-weight:700;background:#fff;color:#14213D;padding:5px 10px;border-radius:8px}';
   var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
   var SHARE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 11v8a2 2 0 002 2h10a2 2 0 002-2v-8"/></svg>';
   var PLUS='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E40AF" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
@@ -23,7 +23,7 @@
   function build(){
     if(bar)return;
     bar=document.createElement('div');bar.id='pclBar';
-    bar.innerHTML='<img src="/icons/icon-192.png" alt=""><div class="t"><b>Takes less than 10 seconds</b></div><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Not now">&times;</button>';
+    bar.innerHTML='<img src="/icons/icon-192.png" alt=""><div class="t"><b>Get the App</b></div><button class="go" type="button">Install</button><button class="x" type="button" aria-label="Not now">&times;</button>';
     document.body.appendChild(bar);
     bar.querySelector('.go').onclick=function(){install();};
     bar.querySelector('.x').onclick=function(){hideBar();ls(KEY,String(Date.now()));};
@@ -49,14 +49,17 @@
       t1='Tap <b>Share</b> '+SHARE+' at the bottom of Safari';
       pic1=svg('<rect x="6" y="40" width="308" height="44" rx="22" fill="#E9ECF3"/><path d="M46 54l-8 8 8 8" stroke="#555" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 54l8 8-8 8" stroke="#aaa" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="160" cy="62" r="19" fill="'+Y+'"/>'+shareIc(160,66,N)+'<g stroke="#555" stroke-width="2.2" fill="none" stroke-linejoin="round"><path d="M214 52h12q5 0 6 4v14q-1-4-6-4h-12zM232 56q1-4 6-4h12v18h-12q-5 0-6 4z"/></g><g stroke="#555" stroke-width="2.2" fill="none"><rect x="270" y="54" width="18" height="16" rx="3"/><rect x="276" y="50" width="18" height="16" rx="3" fill="#E9ECF3"/></g>'+arrow(160,36,0),90);
     }
+    function img(n,alt){return '<img src="/guide/ios-safari-'+n+'.png" alt="'+alt+'">';}
+    if(!isAndroid&&!top){pic1=img(1,'Tap the Share button');}
     if(!isAndroid){
       t2='Tap <b>Add to Home Screen</b> '+PLUS;
       pic2=svg('<rect x="50" y="4" width="264" height="116" rx="12" fill="#fff" stroke="#CBD3E6"/><text x="64" y="28" font-size="13" fill="#999">Copy</text><rect x="52" y="40" width="260" height="36" fill="#FFF3CC"/><text x="64" y="63" font-size="14" font-weight="700" fill="'+N+'">Add to Home Screen</text>'+plusIc(290,58,N)+'<text x="64" y="102" font-size="13" fill="#999">Add Bookmark</text>'+arrow(46,58,-90),124);
       t3='Tap <b>Add</b> at the top right';
       pic3=svg('<rect x="6" y="4" width="308" height="104" rx="14" fill="#fff" stroke="#CBD3E6"/><text x="22" y="30" font-size="13" fill="#888">Cancel</text><text x="160" y="30" font-size="13" font-weight="700" fill="'+N+'" text-anchor="middle">Add to Home Screen</text><rect x="262" y="12" width="44" height="26" rx="13" fill="'+B+'"/><text x="284" y="30" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Add</text><rect x="22" y="52" width="40" height="40" rx="9" fill="'+B+'"/><text x="42" y="78" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">PC</text><text x="74" y="77" font-size="14" fill="'+N+'">PC Lancelot</text>'+arrow(284,42,180),112);
     }
+    if(!isAndroid&&!top){pic2=img(2,'Tap Add to Home Screen');pic3=img(3,'Tap Add');}
     function li(n,t,p){return '<li><i>'+n+'</i><span>'+t+'</span><div class="pclPic">'+p+'</div></li>';}
-    sheet.innerHTML='<div class="box"><h3>'+(isAndroid?'Install the app':'Add to Home Screen')+'</h3><ol>'+li(1,t1,pic1)+li(2,t2,pic2)+li(3,t3,pic3)+'</ol><button class="ok" type="button">Got it</button></div>';
+    sheet.innerHTML='<div class="box"><h3>Takes less than 10 seconds</h3><ol>'+li(1,t1,pic1)+li(2,t2,pic2)+li(3,t3,pic3)+'</ol><button class="ok" type="button">Got it</button></div>';
     document.body.appendChild(sheet);
     sheet.querySelector('.ok').onclick=function(){sheet.classList.remove('show');};
     sheet.addEventListener('click',function(e){if(e.target===sheet)sheet.classList.remove('show');});
