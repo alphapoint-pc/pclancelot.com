@@ -41,7 +41,8 @@ nav.top .links .pill{background:var(--accent);color:#fff}
 nav.top .links .pill:hover{background:var(--accent-dim)}
 @media(max-width:700px){nav.top .in{flex-wrap:wrap;padding:8px 12px}nav.top .links{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px}nav.top .links::-webkit-scrollbar{display:none}nav.top .links a,nav.top .links button{white-space:nowrap;flex:none}}
 /* hero */
-.hero{position:relative;overflow:hidden;padding:60px 0 50px;background:linear-gradient(180deg,#F1F5FB 0%,#fff 100%);border-bottom:1px solid var(--line)}
+.ctastrip{background:#F1F5FB;padding:12px 16px;text-align:center;border-bottom:1px solid var(--line)}.ctastrip .btn{width:100%;max-width:420px}
+.hero{position:relative;overflow:hidden;padding:40px 0 50px;background:linear-gradient(180deg,#F1F5FB 0%,#fff 100%);border-bottom:1px solid var(--line)}
 .hero .wrap{position:relative}
 .kicker{color:var(--accent);letter-spacing:.2em;text-transform:uppercase;font-size:.78rem;font-weight:700}
 .hero h1{font-size:clamp(2.2rem,8vw,4.2rem);margin:12px 0 6px}
@@ -273,12 +274,12 @@ function nav(){
 function vHome(){
   var parts=['WHAT','WHY','HOW'].map(function(k){var p=C.parts[k];var ms=C.modules.filter(function(m){return m.part===k;});
     return '<div class="pcard"><div class="t">'+esc(k)+'</div><b>'+esc(p.name)+'</b><p>'+esc(p.blurb)+'</p><p style="margin-top:8px;color:var(--grey);font-size:.85rem">Modules '+ms[0].n+' to '+ms[ms.length-1].n+'</p></div>';}).join('');
-  return '<section class="hero"><div class="wrap">'+
+  return (S.user?'':'<div class="ctastrip"><a class="btn gold" href="#/register">Create a free account</a></div>')+'<section class="hero"><div class="wrap">'+
    '<div class="kicker">Equipping God\'s People (EGP)</div>'+
    '<h1>Loosed for a <span>Purpose</span></h1>'+
    '<div class="theme">“'+esc(C.theme.replace(/[“”]/g,''))+'”<br><span style="font-size:.8em;color:var(--grey);font-style:normal;font-family:inherit">'+esc(C.themeRef)+'</span></div>'+
    '<p class="lead">You were not delivered from the world only to be free. You were delivered because He has need of you. Follow Israel from Egypt to the promised land and discover the life of dominion and purpose God prepared for you on earth.</p>'+
-   '<div class="btns"><a class="btn pri" href="#/module/m01">Start Module 1</a>'+(S.user?'<a class="btn ghost" href="'+(S.user.role==='teacher'?'#/teacher':'#/dashboard')+'">'+(S.user.role==='teacher'?'Teacher area':'My progress')+'</a>':'<a class="btn gold" href="#/register">Create a free account</a>')+'<a class="btn ghost" href="#/downloads">Download PDFs</a></div>'+
+   '<div class="btns"><a class="btn pri" href="#/module/m01">Start Module 1</a>'+(S.user?'<a class="btn ghost" href="'+(S.user.role==='teacher'?'#/teacher':'#/dashboard')+'">'+(S.user.role==='teacher'?'Teacher area':'My progress')+'</a>':'')+'<a class="btn ghost" href="#/downloads">Download PDFs</a></div>'+
    '<div class="journey">'+
      '<div class="st"><div class="dot">🏺</div><b>EGYPT</b><span>The world we were born into</span></div>'+
      '<div class="st"><div class="dot">🌊</div><b>THE WATER</b><span>New birth and baptism into Christ</span></div>'+
