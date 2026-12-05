@@ -381,7 +381,7 @@ function vDashboard(){
    '<div class="stats"><div class="stat"><b>'+done+'/'+total+'</b><span>Modules attended</span></div><div class="stat"><b>'+(total-done)+'</b><span>Still to go</span></div></div>'+
    '<div class="bar"><i style="width:'+Math.round(done/total*100)+'%"></i></div><p class="sub">'+Math.round(done/total*100)+'% complete</p>';
   if(done===total)h+='<div class="msg ok">Congratulations! You have completed the program. <a href="#/certificate"><strong>View your certificate</strong></a></div>';
-  h+='<p class="sub">Your teacher marks each module after you attend class, and your bar moves.</p><div style="margin-top:14px">'+C.modules.map(function(m){var s=S.subs[m.id];
+  h+='<p class="sub">Your teacher marks each module after you attend class, and your completion percent increases. You will be issued your certificate when you complete all modules (100% completion).</p><div style="margin-top:14px">'+C.modules.map(function(m){var s=S.subs[m.id];
     return '<a class="mrow'+(s?' ok':'')+'" href="#/module/'+m.id+'"><span class="k">'+(s?'✓':m.n)+'</span><span><span class="tt">'+esc(m.title)+'</span><br><span class="ss">'+(s?'Attended '+dt(s.completedAt||s.submittedAt):'Module '+m.n+' · not yet marked')+'</span></span></a>';}).join('')+'</div><div style="height:60px"></div></div>';
   return h;
 }
