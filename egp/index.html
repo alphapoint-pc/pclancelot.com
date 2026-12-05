@@ -517,12 +517,12 @@ function loadMe(){
 document.addEventListener('submit',function(ev){
   var f=ev.target, kind=f.getAttribute('data-form'); if(!kind)return; ev.preventDefault();
   var btn=f.querySelector('button[type=submit]'), out=f.querySelector('#fmsg'), o=fd(f);
-  if(kind==='login'){busy(btn,true,'Signing in');api('login',{email:o.email,password:o.password}).then(function(j){return api('me').then(function(m){j.submissions=m.submissions;return j;});}).then(afterLogin).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
+  if(kind==='login'){busy(btn,true,'Signing in');api('login',{email:o.email,password:o.password}).then(function(j){setSession(j);return api('me').then(function(m){j.submissions=m.submissions;return j;});}).then(afterLogin).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='register'){busy(btn,true,'Creating');var p={firstName:o.firstName,lastName:o.lastName,email:o.email,phone:o.phone,country:o.country,city:o.city,bornAgain:o.bornAgain,spiritBaptism:o.spiritBaptism,password:o.password};
     api('register',p).then(function(j){j.submissions=[];afterLogin(j);}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='sched'){busy(btn,true,'Saving');api('tSetSchedule',{day:o.day,time:o.time,length:o.length,active:!!o.active}).then(function(j){T.sched=j.schedule;busy(btn,false);msg(out,'ok','Saved. Reminders will follow this schedule.');}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='forgot'){busy(btn,true,'Sending');api('forgot',{email:o.email}).then(function(){busy(btn,false);msg(out,'ok','If that email has an account, a code is on its way. Enter it below.');var rf=document.getElementById('resetForm');rf.classList.remove('hide');rf.querySelector('[name=email]').value=o.email;}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
-  else if(kind==='reset'){busy(btn,true,'Saving');var o2=fd(f);api('reset',{email:o2.email,code:o2.code,password:o2.password}).then(function(j){return api('me').then(function(m){j.submissions=m.submissions;return j;});}).then(afterLogin).catch(function(e){busy(btn,false);msg(document.getElementById('fmsg2'),'err',e.message);});}
+  else if(kind==='reset'){busy(btn,true,'Saving');var o2=fd(f);api('reset',{email:o2.email,code:o2.code,password:o2.password}).then(function(j){setSession(j);return api('me').then(function(m){j.submissions=m.submissions;return j;});}).then(afterLogin).catch(function(e){busy(btn,false);msg(document.getElementById('fmsg2'),'err',e.message);});}
 });
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act],[data-tab],[data-resetpw],[data-next]'); if(!t)return;
