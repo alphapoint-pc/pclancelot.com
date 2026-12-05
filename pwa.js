@@ -45,7 +45,7 @@
     build();hideBar();sheet.classList.add('show');
   }
   window.pcInstall=install;
-  function recently(){var t=parseInt(ls(KEY)||'0',10);return t&&(Date.now()-t)<7*864e5;}
+  function recently(){var t=parseInt(ls(KEY)||'0',10);return t&&(Date.now()-t)<14*864e5;}
   function wireLinks(){
     var on=!standalone()&&(!!dp||isIOS);
     [].forEach.call(document.querySelectorAll('[data-install]'),function(a){a.style.display=on?'':'none';if(!a._w){a._w=1;a.addEventListener('click',function(e){e.preventDefault();install();});}});
