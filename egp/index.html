@@ -118,7 +118,7 @@ section.blk h2{font-size:clamp(1.5rem,5vw,2.2rem);margin-bottom:6px}
 .formwrap{max-width:460px;margin:40px auto}
 .formwrap h1{font-size:1.9rem;margin-bottom:4px}
 label{display:block;font-size:.85rem;color:var(--grey);margin:14px 0 5px;font-weight:700;letter-spacing:.02em}
-input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],textarea,select{width:100%;padding:12px 14px;min-height:46px;background:#fff;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);font:inherit;font-size:16px}
+input[type=search],input[type=date],input[type=time],input[type=text],input[type=tel],input[type=email],input[type=password],input[type=number],textarea,select{width:100%;padding:12px 14px;min-height:46px;background:#fff;border:1.5px solid #cbd5e1;border-radius:9px;color:var(--ink);font:inherit;font-size:16px}
 textarea{min-height:120px;resize:vertical;line-height:1.5}
 input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(30,64,175,.15)}
 .chk{display:flex;gap:10px;align-items:center;margin-top:14px;font-size:.92rem;color:var(--grey)}
@@ -159,6 +159,27 @@ table{width:100%;border-collapse:collapse;font-size:.92rem}
 th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--grey);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
 .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:var(--r)}
+.arow{display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 14px;margin:0 0 8px;background:#fff;border:2px solid var(--line);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.arow.on{border-color:var(--accent);background:var(--accent-soft)}
+.arow input{width:26px;height:26px;flex:none;accent-color:var(--accent);margin:0}
+.arow .nm{font-weight:700;display:block;line-height:1.25}
+.arow .mt{font-size:.8rem;color:var(--grey);display:block;margin-top:2px}
+.arow .pp{margin-left:auto;font-size:.8rem;font-weight:800;color:var(--accent);flex:none;text-align:right}
+.arow.was .nm:after{content:" · already marked";font-weight:600;font-size:.75rem;color:#146c37}
+.srow{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 10px}
+.srow .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.srow .top b{font-size:1.05rem}.srow .top span{font-weight:800;color:var(--accent);white-space:nowrap}
+.srow .dt{font-size:.85rem;color:var(--grey);margin-top:6px;line-height:1.6;word-break:break-word}
+.mrow{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 8px;text-decoration:none!important;color:inherit}
+.mrow .k{flex:none;width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:800}
+.mrow.ok .k{background:#146c37;color:#fff}
+.mrow .tt{font-weight:700;line-height:1.25}.mrow .ss{font-size:.8rem;color:var(--grey)}
+.savebar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin-top:6px;z-index:5}
+.savebar .btn{width:100%}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tools .full{grid-column:1/-1}
+.tools label{margin-top:0}
+@media(max-width:480px){.tools{grid-template-columns:1fr}}
 .tabs{display:flex;gap:6px;margin:20px 0;flex-wrap:wrap}
 .tabs button{padding:10px 16px;min-height:42px;border-radius:999px;border:1px solid #b6c6ea;background:#fff;color:var(--accent);cursor:pointer;font:inherit;font-weight:700}
 .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -220,7 +241,7 @@ function api(action,payload){
     .catch(function(e){if(e instanceof TypeError)throw new Error('Network problem. Check your connection and try again.');throw e;});
 }
 function setSession(j){S.token=j.token;S.user=j.user;ls('dp_token',j.token);ls('dp_user',JSON.stringify(j.user));}
-function clearSession(){S.token=null;S.user=null;S.subs={};ls('dp_token',null);ls('dp_user',null);}
+function clearSession(){T.students=null;T.mod=null;T.sched=undefined;S.token=null;S.user=null;S.subs={};ls('dp_token',null);ls('dp_user',null);}
 function indexSubs(list){S.subs={};(list||[]).forEach(function(s){S.subs[s.moduleId]=s;});}
 function busy(btn,on,label){if(!btn)return;btn.disabled=on;if(on){btn.dataset.l=btn.innerHTML;btn.innerHTML='<span class="spin"></span> '+(label||'Please wait');}else if(btn.dataset.l){btn.innerHTML=btn.dataset.l;}}
 function msg(el,type,text){if(el)el.innerHTML='<div class="msg '+type+'">'+esc(text)+'</div>';}
@@ -260,9 +281,9 @@ function vHome(){
   '<section class="blk" style="background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap"><h2>The theme</h2><div class="narrow" style="margin:0;padding:0;max-width:760px">'+
    '<p class="prose">In Luke 19, Jesus, who came to set captives free, sends two disciples to loose a tied colt that nobody had ever ridden. If anyone asks why, they are to say: <em>the Lord has need of him.</em> The colt was not loosed to roam; it was loosed to carry the King.</p>'+
    '<p class="prose">In the same way God told Pharaoh, “Let my people go, <strong>that they may serve me</strong>.” Many were loosed from Egypt but never entered the promise because they never understood why they were loosed. This program is built to make sure you do.</p></div></div></section>'+
-  '<section class="blk"><div class="wrap"><h2>The modules</h2><p class="sub">Read free. Create an account to complete the modules and track your progress.</p>'+moduleGrid()+'</div></section>'+
+  '<section class="blk"><div class="wrap"><h2>The modules</h2><p class="sub">Read free. Create an account and your progress is tracked as your teacher marks each class you attend.</p>'+moduleGrid()+'</div></section>'+
   '<section class="blk"><div class="wrap"><div class="how"><div><h2>Made for your phone</h2><p class="prose">Every module and the complete manual are available as PDFs sized for a phone screen: large clear type, one idea per screen, no pinching or zooming.</p><div class="btns"><a class="btn pri" href="#/downloads">Get the PDFs</a></div></div>'+
-   '<div class="card"><b>How it works</b><ol style="margin:10px 0 0 20px;color:var(--grey)"><li>Read the lesson online or download the PDF.</li><li>Learn the memory verse.</li><li>Do the short activities as you go: discussion questions, scenarios and moments to reflect.</li><li>Mark the module complete and your progress is saved.</li><li>Finish all 14 modules and get your certificate.</li></ol></div></div></div></section>';
+   '<div class="card"><b>How it works</b><ol style="margin:10px 0 0 20px;color:var(--grey)"><li>Read the lesson online or download the PDF.</li><li>Learn the memory verse.</li><li>Do the short activities as you go: discussion questions, scenarios and moments to reflect.</li><li>Attend the class: your teacher marks it and your progress bar moves.</li><li>Finish all 14 modules and get your certificate.</li></ol></div></div></div></section>';
 }
 function stPill(id){return S.subs[id]?'<span class="st-pill ok">Completed ✓</span>':'';}
 function moduleGrid(){
@@ -297,10 +318,10 @@ function vModule(id){
   var m=mod(id); if(!m)return vNotFound();
   var i=C.modules.indexOf(m), prev=C.modules[i-1], next=C.modules[i+1], s=S.subs[id];
   var total=actCount(m), done=actDone(m), action;
-  if(!S.user) action='<a class="btn gold" href="#/login" data-next="#/module/'+id+'">Sign in to complete this module</a>';
+  if(!S.user) action='<a class="btn gold" href="#/login" data-next="#/module/'+id+'">Sign in to see your progress</a>';
   else if(S.user.role==='teacher') action='';
-  else if(s) action='<span class="st-pill ok" style="position:static;padding:10px 14px;font-size:.9rem">Completed ✓ '+dt(s.completedAt||s.submittedAt)+'</span>';
-  else action='<button class="btn pri" data-act="complete" data-id="'+id+'">Complete this module</button>';
+  else if(s) action='<span class="st-pill ok" style="position:static;padding:10px 14px;font-size:.9rem">Attended ✓ '+dt(s.completedAt||s.submittedAt)+'</span>';
+  else action='<span class="sub" style="margin:0">Your teacher marks this module complete after you attend class.</span>';
   var ai=0;
   return '<div class="narrow"><div class="crumbs"><a href="#/">Home</a> / <a href="#/modules">Modules</a> / Module '+m.n+'</div>'+
    '<div class="lesson-head"><div class="n">'+esc(C.parts[m.part].name.toUpperCase())+' · MODULE '+m.n+'</div><h1>'+esc(m.title)+'</h1><p class="tg">'+esc(m.tagline)+'</p>'+
@@ -311,7 +332,7 @@ function vModule(id){
    '<div class="prose">'+m.sections.map(function(sec){return '<h2>'+esc(sec.h)+'</h2>'+sec.b.map(blockHtml).join('')+sec.acts.map(function(a){return actHtml(m,a,ai++);}).join('');}).join('')+'</div>'+
    '<div class="box"><h3>Key scriptures to study</h3><p style="margin-bottom:8px;color:var(--grey)">Read these in your own Bible this week.</p><ul class="refs">'+m.scriptures.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul></div>'+
    '<div class="box"><h3>Go further</h3><p>'+esc(m.further)+'</p></div>'+
-   '<div class="box" id="completeBox"><h3>Finish this module</h3><p class="sub" style="margin:0 0 10px" id="actCount">Activities done: '+done+' of '+total+'</p><div class="btns" style="margin:0">'+action+'</div><div id="fmsg"></div></div>'+
+   '<div class="box" id="completeBox"><h3>Your progress</h3><p class="sub" style="margin:0 0 10px" id="actCount">Activities done: '+done+' of '+total+'</p><div class="btns" style="margin:0">'+action+'</div><div id="fmsg"></div></div>'+
    '<div class="pager">'+(prev?'<a class="btn ghost" href="#/module/'+prev.id+'">← '+esc(prev.title)+'</a>':'<span></span>')+(next?'<a class="btn ghost" href="#/module/'+next.id+'">'+esc(next.title)+' →</a>':'<a class="btn gold" href="#/dashboard">Finish</a>')+'</div></div>';
 }
 function vLogin(){
@@ -348,18 +369,16 @@ function vDashboard(){
   if(S.user.role==='teacher'){go('#/teacher');return '';}
   var done=percentDone(), total=C.modules.length;
   var h='<div class="wrap"><div class="crumbs">My progress</div><h1 style="font-size:2.2rem">Hello, '+esc(S.user.firstName||S.user.name.split(' ')[0])+'</h1>'+
-   '<div class="stats"><div class="stat"><b>'+done+'/'+total+'</b><span>Modules completed</span></div><div class="stat"><b>'+(total-done)+'</b><span>Still to go</span></div></div>'+
+   '<div class="stats"><div class="stat"><b>'+done+'/'+total+'</b><span>Modules attended</span></div><div class="stat"><b>'+(total-done)+'</b><span>Still to go</span></div></div>'+
    '<div class="bar"><i style="width:'+Math.round(done/total*100)+'%"></i></div><p class="sub">'+Math.round(done/total*100)+'% complete</p>';
   if(done===total)h+='<div class="msg ok">Congratulations! You have completed the program. <a href="#/certificate"><strong>View your certificate</strong></a></div>';
-  h+='<div class="tablewrap" style="margin-top:18px"><table><tr><th>Module</th><th>Status</th><th></th></tr>'+C.modules.map(function(m){var s=S.subs[m.id];
-    var st=s?'<span style="color:#146c37">✓ Completed '+dt(s.completedAt||s.submittedAt)+'</span>':'<span style="color:var(--grey)">Not completed</span>';
-    var act=s?'<a href="#/module/'+m.id+'">Review</a>':'<a href="#/module/'+m.id+'">Start</a>';
-    return '<tr><td><strong>'+m.n+'.</strong> '+esc(m.title)+'</td><td>'+st+'</td><td>'+act+'</td></tr>';}).join('')+'</table></div><div style="height:60px"></div></div>';
+  h+='<p class="sub">Your teacher marks each module after you attend class, and your bar moves.</p><div style="margin-top:14px">'+C.modules.map(function(m){var s=S.subs[m.id];
+    return '<a class="mrow'+(s?' ok':'')+'" href="#/module/'+m.id+'"><span class="k">'+(s?'✓':m.n)+'</span><span><span class="tt">'+esc(m.title)+'</span><br><span class="ss">'+(s?'Attended '+dt(s.completedAt||s.submittedAt):'Module '+m.n+' · not yet marked')+'</span></span></a>';}).join('')+'</div><div style="height:60px"></div></div>';
   return h;
 }
 function vCertificate(){
   if(!S.user)return needLogin('#/certificate');
-  if(percentDone()<C.modules.length)return '<div class="narrow"><div class="msg info" style="margin-top:30px">Complete all '+C.modules.length+' modules to unlock your certificate.</div></div>';
+  if(percentDone()<C.modules.length)return '<div class="narrow"><div class="msg info" style="margin-top:30px">Your certificate unlocks when you have attended all '+C.modules.length+' modules.</div></div>';
   var last='';C.modules.forEach(function(m){var s=S.subs[m.id];var ca=s&&(s.completedAt||s.submittedAt);if(ca&&ca>last)last=ca;});
   return '<div class="wrap"><div class="cert"><div style="letter-spacing:.3em;font-size:.9rem;color:#b8892a">PC LANCELOT</div><h1>CERTIFICATE OF COMPLETION</h1><p>This certifies that</p><div class="nm">'+esc(S.user.name)+'</div><p>has completed all fourteen modules of the Equipping God&#39;s People (EGP) program</p><p style="font-size:1.6rem"><strong>Loosed for a Purpose</strong></p><p style="font-style:italic">“The Lord hath need of him.” Luke 19:31</p><p style="color:#666;font-size:.95rem">'+dt(last||new Date())+'</p></div><div class="btns noprint" style="justify-content:center"><button class="btn pri" data-act="print">Print or save as PDF</button></div></div>';
 }
@@ -373,27 +392,68 @@ function vDownloads(){
 function vNotFound(){return '<div class="narrow"><div class="msg info" style="margin-top:40px">That page was not found. <a href="#/">Go home</a>.</div></div>';}
 
 /* ---------- teacher ---------- */
-var T={tab:'students',list:null,students:null};
+var T={tab:'attend',students:null,sched:undefined,mod:null,sel:{},orig:{}};
+var DAYS=['','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+function todayStr(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+function pct(n){return Math.round(n/C.modules.length*100);}
 function vTeacher(){
   if(!S.user)return needLogin('#/teacher');
   if(S.user.role!=='teacher')return '<div class="narrow"><div class="msg err" style="margin-top:40px">This area is for teachers.</div></div>';
   setTimeout(loadTeacher,0);
   return '<div class="wrap"><div class="crumbs">Teacher</div><h1 style="font-size:2.2rem">Teacher area</h1><div class="tabs">'+
-   ['students','submissions'].map(function(t){return '<button data-tab="'+t+'" class="'+(T.tab===t?'on':'')+'">'+({students:'Students',submissions:'Completed modules'})[t]+'</button>';}).join('')+'</div><div id="tbody"><p class="sub"><span class="spin"></span> Loading…</p></div><div style="height:60px"></div></div>';
+   ['attend','students','schedule'].map(function(t){return '<button data-tab="'+t+'" class="'+(T.tab===t?'on':'')+'">'+({attend:'Mark attendance',students:'All students',schedule:'My class time'})[t]+'</button>';}).join('')+'</div><div id="tbody"><p class="sub"><span class="spin"></span> Loading…</p></div><div style="height:60px"></div></div>';
 }
 function loadTeacher(){
   var el=document.getElementById('tbody'); if(!el)return;
-  if(T.tab==='students'){api('tStudents').then(function(j){T.students=j.students;renderT();}).catch(function(e){msg(el,'err',e.message);});}
-  else api('tList').then(function(j){T.list=j.submissions;renderT();}).catch(function(e){msg(el,'err',e.message);});
+  if(T.tab==='schedule'){api('tGetSchedule').then(function(j){T.sched=j.schedule;renderT();}).catch(function(e){msg(el,'err',e.message);});return;}
+  if(T.students){renderT();return;}
+  api('tStudents').then(function(j){T.students=j.students;renderT();}).catch(function(e){msg(el,'err',e.message);});
+}
+function pickMod(){
+  var mx=0;(T.students||[]).forEach(function(s){(s.modules||[]).forEach(function(n){if(n>mx)mx=n;});});
+  var saved=ls('egp_tmod');return T.mod||(saved&&mod(saved)?saved:(C.modules[Math.max(0,mx-1)]||C.modules[0]).id);
+}
+function setSel(){
+  var m=mod(T.mod);T.sel={};T.orig={};
+  (T.students||[]).forEach(function(s){var was=(s.modules||[]).indexOf(m.n)>=0;if(was){T.sel[s.id]=true;T.orig[s.id]=true;}});
+}
+function attRow(s){
+  var on=!!T.sel[s.id],was=!!T.orig[s.id];
+  return '<label class="arow'+(on?' on':'')+(was?' was':'')+'" data-q="'+esc((s.name||'').toLowerCase())+'"><input type="checkbox" data-att="'+esc(s.id)+'"'+(on?' checked':'')+'><span><span class="nm">'+esc(s.name)+'</span><span class="mt">'+(s.attended?s.attended+' class'+(s.attended>1?'es':'')+' · last '+dt(s.last):'No classes yet')+'</span></span><span class="pp">'+s.completed+'/'+C.modules.length+'</span></label>';
+}
+function saveBar(){
+  var add=0,rm=0;(T.students||[]).forEach(function(s){var a=!!T.sel[s.id],b=!!T.orig[s.id];if(a&&!b)add++;if(!a&&b)rm++;});
+  var b=document.getElementById('attSave');if(!b)return;
+  b.disabled=!(add||rm);
+  b.innerHTML=(add||rm)?'Save attendance ('+(add?add+' present':'')+(add&&rm?', ':'')+(rm?rm+' removed':'')+')':'Tick the students who attended';
+  T.add=add;T.rm=rm;
 }
 function renderT(){
   var el=document.getElementById('tbody'); if(!el)return;
+  var st=T.students||[];
+  if(T.tab==='attend'){
+    if(!T.mod){T.mod=pickMod();setSel();}
+    var avg=st.length?Math.round(st.reduce(function(a,s){return a+pct(s.completed);},0)/st.length):0;
+    el.innerHTML='<div class="stats"><div class="stat"><b>'+st.length+'</b><span>Students</span></div><div class="stat"><b>'+avg+'%</b><span>Average progress</span></div></div>'+
+     '<div class="card" style="margin-bottom:14px"><div class="tools"><div class="full"><label>Module taught</label><select id="attMod">'+C.modules.map(function(m){return '<option value="'+m.id+'"'+(m.id===T.mod?' selected':'')+'>'+m.n+'. '+esc(m.title)+'</option>';}).join('')+'</select></div>'+
+     '<div><label>Class date</label><input type="date" id="attDate" value="'+todayStr()+'" max="'+todayStr()+'"></div><div><label>Find a student</label><input type="search" id="attQ" placeholder="Type a name" autocomplete="off"></div></div></div>'+
+     '<p class="sub" style="margin:0 0 10px">Tick only the students who were in class. Those who attend most, and most recently, are listed first.</p>'+
+     '<div id="attList">'+(st.length?st.map(attRow).join(''):'<div class="msg info">No students have registered yet.</div>')+'</div><div id="attMsg"></div>'+
+     '<div class="savebar"><button class="btn pri" id="attSave" data-act="attsave" disabled>Tick the students who attended</button></div>';
+    saveBar();return;
+  }
   if(T.tab==='students'){
-    el.innerHTML='<div class="tablewrap"><table><tr><th>Student</th><th>Location</th><th>Phone</th><th>Born again</th><th>Spirit baptism</th><th>Completed</th><th>Joined</th><th></th></tr>'+(T.students||[]).map(function(s){return '<tr><td><strong>'+esc(s.name)+'</strong><br><span style="color:var(--grey)">'+esc(s.email)+'</span></td><td>'+esc(s.city)+(s.city&&s.country?', ':'')+esc(s.country)+'</td><td>'+esc(s.phone)+'</td><td>'+esc(s.bornAgain)+'</td><td>'+esc(s.spiritBaptism)+'</td><td>'+s.completed+'/'+C.modules.length+'</td><td>'+dt(s.created)+'</td><td><button class="btn ghost sm" data-resetpw="'+esc(s.id)+'" data-nm="'+esc(s.name)+'">Reset password</button></td></tr>';}).join('')+'</table></div>'+((T.students||[]).length?'':'<p class="sub" style="margin-top:12px">No students yet.</p>');
+    el.innerHTML=st.length?st.map(function(s){return '<div class="srow"><div class="top"><b>'+esc(s.name)+'</b><span>'+pct(s.completed)+'%</span></div><div class="bar"><i style="width:'+pct(s.completed)+'%"></i></div>'+
+      '<div class="dt">'+s.completed+' of '+C.modules.length+' modules · '+(s.attended||0)+' class'+(s.attended===1?'':'es')+' attended'+(s.last?' · last '+dt(s.last):'')+'<br>'+esc(s.city)+(s.city&&s.country?', ':'')+esc(s.country)+(s.phone?' · <a href="tel:'+esc(s.phone.replace(/[^+\d]/g,''))+'">'+esc(s.phone)+'</a>':'')+'<br><a href="mailto:'+esc(s.email)+'">'+esc(s.email)+'</a><br>Born again: '+esc(s.bornAgain)+' · Spirit baptism: '+esc(s.spiritBaptism)+' · Joined '+dt(s.created)+'</div>'+
+      '<div style="margin-top:10px"><button class="btn ghost sm" data-resetpw="'+esc(s.id)+'" data-nm="'+esc(s.name)+'">Reset password</button></div></div>';}).join(''):'<div class="msg info">No students yet.</div>';
     return;
   }
-  var rows=(T.list||[]).slice().sort(function(a,b){return a.completedAt<b.completedAt?1:-1;});
-  el.innerHTML=rows.length?'<div class="tablewrap"><table><tr><th>Student</th><th>Module</th><th>Completed</th></tr>'+rows.map(function(s){return '<tr><td><strong>'+esc(s.name)+'</strong><br><span style="color:var(--grey)">'+esc(s.email)+'</span></td><td>'+s.moduleN+'. '+esc(s.title)+'</td><td>'+dt(s.completedAt)+'</td></tr>';}).join('')+'</table></div>':'<div class="msg info">No modules completed yet.</div>';
+  var sc=T.sched;
+  el.innerHTML='<div class="card"><h3 style="margin-bottom:6px">My class time</h3><p class="sub" style="margin:0 0 12px">Choose when you teach. 30 minutes after class ends, if attendance has not been marked, we email you a link. If it is still not marked, you get one more reminder at 8:00 the next morning. Times are Central (Houston).</p>'+
+   '<form data-form="sched"><div class="tools"><div class="full"><label>Day</label><select name="day" required><option value="">Choose a day</option>'+DAYS.slice(1).map(function(d,i){return '<option value="'+(i+1)+'"'+(sc&&sc.day===i+1?' selected':'')+'>'+d+'</option>';}).join('')+'</select></div>'+
+   '<div><label>Class starts</label><input type="time" name="time" value="'+(sc?sc.time:'')+'" required></div><div><label>Class length (minutes)</label><input type="number" name="length" min="15" max="300" step="5" value="'+(sc?sc.length:60)+'" required></div></div>'+
+   '<label class="chk" style="margin-top:14px"><input type="checkbox" name="active"'+(!sc||sc.active?' checked':'')+'> Email me a reminder after class</label>'+
+   '<button class="btn pri" type="submit" style="margin-top:12px;width:100%">Save class time</button><div id="fmsg"></div></form></div>';
 }
 /* ---------- router ---------- */
 function render(){
@@ -436,25 +496,29 @@ document.addEventListener('submit',function(ev){
   if(kind==='login'){busy(btn,true,'Signing in');api('login',{email:o.email,password:o.password}).then(function(j){return api('me').then(function(m){j.submissions=m.submissions;return j;});}).then(afterLogin).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='register'){busy(btn,true,'Creating');var p={firstName:o.firstName,lastName:o.lastName,email:o.email,phone:o.phone,country:o.country,city:o.city,bornAgain:o.bornAgain,spiritBaptism:o.spiritBaptism,password:o.password};
     api('register',p).then(function(j){j.submissions=[];afterLogin(j);}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
+  else if(kind==='sched'){busy(btn,true,'Saving');api('tSetSchedule',{day:o.day,time:o.time,length:o.length,active:!!o.active}).then(function(j){T.sched=j.schedule;busy(btn,false);msg(out,'ok','Saved. Reminders will follow this schedule.');}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='forgot'){busy(btn,true,'Sending');api('forgot',{email:o.email}).then(function(){busy(btn,false);msg(out,'ok','If that email has an account, a code is on its way. Enter it below.');var rf=document.getElementById('resetForm');rf.classList.remove('hide');rf.querySelector('[name=email]').value=o.email;}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='reset'){busy(btn,true,'Saving');var o2=fd(f);api('reset',{email:o2.email,code:o2.code,password:o2.password}).then(function(j){return api('me').then(function(m){j.submissions=m.submissions;return j;});}).then(afterLogin).catch(function(e){busy(btn,false);msg(document.getElementById('fmsg2'),'err',e.message);});}
 });
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act],[data-tab],[data-resetpw],[data-next]'); if(!t)return;
   if(t.dataset.next){ls('dp_next',t.dataset.next);return;}
-  if(t.dataset.act==='complete'){
-    var cid=t.dataset.id, cm=mod(cid), left=actCount(cm)-actDone(cm), co=document.getElementById('fmsg');
-    if(left>0){msg(co,'err','Please work through the activities first. '+left+' still to mark as done.');return;}
+  if(t.dataset.act==='attsave'){
+    var add=[],rm=[];(T.students||[]).forEach(function(x){var on=!!T.sel[x.id],was=!!T.orig[x.id];if(on&&!was)add.push(x.id);if(!on&&was)rm.push(x.id);});
+    if(!add.length&&!rm.length)return;
+    var cd=(document.getElementById('attDate')||{}).value||todayStr(), am=document.getElementById('attMsg');
     busy(t,true,'Saving');
-    api('complete',{moduleId:cid}).then(function(j){indexSubs(j.submissions);render();}).catch(function(e){busy(t,false);msg(co,'err',e.message);});
+    api('tMark',{moduleId:T.mod,add:add,remove:rm,classDate:cd}).then(function(j){T.students=j.students;setSel();renderT();var m2=document.getElementById('attMsg');msg(m2,'ok','Saved. '+add.length+' marked present'+(rm.length?', '+rm.length+' removed':'')+'.');window.scrollTo(0,document.body.scrollHeight);}).catch(function(e){busy(t,false);msg(am,'err',e.message);});
   }
   else if(t.dataset.act==='logout'){api('logout').catch(function(){}).then(function(){clearSession();go('#/');render();});}
   else if(t.dataset.act==='print'){window.print();}
-  else if(t.dataset.tab){T.tab=t.dataset.tab;T.list=null;render();}
+  else if(t.dataset.tab){T.tab=t.dataset.tab;if(T.tab!=='schedule'){T.students=null;T.mod=null;}render();}
   else if(t.dataset.resetpw){var pw=prompt('New password for '+t.dataset.nm+' (min 8 characters):');if(pw){api('tResetPassword',{userId:t.dataset.resetpw,password:pw}).then(function(){alert('Password changed. Tell the student their new password.');}).catch(function(e){alert(e.message);});}}
 });
 document.addEventListener('change',function(ev){
   if(ev.target.hasAttribute&&ev.target.hasAttribute('data-showpw')){var pi=ev.target.closest('label').previousElementSibling;if(pi&&pi.tagName==='INPUT')pi.type=ev.target.checked?'text':'password';}
+  if(ev.target.hasAttribute&&ev.target.hasAttribute('data-att')){T.sel[ev.target.getAttribute('data-att')]=ev.target.checked;ev.target.closest('.arow').classList.toggle('on',ev.target.checked);saveBar();}
+  if(ev.target.id==='attMod'){T.mod=ev.target.value;ls('egp_tmod',T.mod);setSel();var l=document.getElementById('attList');if(l)l.innerHTML=(T.students||[]).map(attRow).join('');var q=document.getElementById('attQ');if(q)q.value='';saveBar();var am=document.getElementById('attMsg');if(am)am.innerHTML='';}
   if(ev.target.hasAttribute&&ev.target.hasAttribute('data-actdone')){var c=ev.target.closest('.act');actSave(c);}
   if(ev.target.type==='radio'){var grp=ev.target.closest('.q');if(grp)grp.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('on',o.querySelector('input').checked);});}
 });
@@ -467,6 +531,7 @@ function actSave(c){
   var m=mod(mid),el=document.getElementById('actCount');if(el)el.textContent='Activities done: '+actDone(m)+' of '+actCount(m);
 }
 document.addEventListener('input',function(ev){
+  if(ev.target.id==='attQ'){var q=ev.target.value.toLowerCase().trim();document.querySelectorAll('#attList .arow').forEach(function(r){r.style.display=(!q||r.getAttribute('data-q').indexOf(q)>=0)?'':'none';});return;}
   var c=ev.target.closest&&ev.target.closest('.act'); if(!c||!ev.target.hasAttribute('data-actnote'))return;
   clearTimeout(saveT);saveT=setTimeout(function(){actSave(c);},400);
 });
