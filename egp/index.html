@@ -203,6 +203,7 @@ footer{border-top:1px solid var(--line);background:var(--soft);padding:30px 0;co
 .cert p{margin:10px 0;font-size:1.1rem}
 @media(max-width:480px){.cert{padding:28px 14px;border-width:6px}}
 @media print{nav.top,nav.site,footer,.noprint{display:none!important}body{background:#fff}.cert{margin:0;border-width:8px}}
+.savestat{text-align:center;font-weight:600;padding:12px;color:#1c3d7a}.savestat .ok{color:#1a8a3a}
 </style>
 </head>
 <body>
@@ -422,11 +423,26 @@ function attRow(s){
   return '<label class="arow'+(on?' on':'')+(was?' was':'')+'" data-q="'+esc((s.name||'').toLowerCase())+'"><input type="checkbox" data-att="'+esc(s.id)+'"'+(on?' checked':'')+'><span><span class="nm">'+esc(s.name)+'</span><span class="mt">'+(s.attended?s.attended+' class'+(s.attended>1?'es':'')+' · last '+dt(s.last):'No classes yet')+'</span></span><span class="pp">'+s.completed+'/'+C.modules.length+'</span></label>';
 }
 function saveBar(){
-  var add=0,rm=0;(T.students||[]).forEach(function(s){var a=!!T.sel[s.id],b=!!T.orig[s.id];if(a&&!b)add++;if(!a&&b)rm++;});
+  var n=0;(T.students||[]).forEach(function(s){if(T.sel[s.id])n++;});
   var b=document.getElementById('attSave');if(!b)return;
-  b.disabled=!(add||rm);
-  b.innerHTML=(add||rm)?'Save attendance ('+(add?add+' present':'')+(add&&rm?', ':'')+(rm?rm+' removed':'')+')':'Tick the students who attended';
-  T.add=add;T.rm=rm;
+  if(!T.busy)b.innerHTML='<span class="ok">&#10003;</span> '+n+' present &middot; saves automatically';
+}
+function autoSave(id,on,box){
+  var mid=T.mod,cd=(document.getElementById('attDate')||{}).value||todayStr(),b=document.getElementById('attSave');
+  T.n=(T.n||0)+1;T.busy=true;if(b)b.textContent='Saving\u2026';
+  T.chain=(T.chain||Promise.resolve()).then(function(){
+    return api('tMark',{moduleId:mid,add:on?[id]:[],remove:on?[]:[id],classDate:cd});
+  }).then(function(j){
+    T.students=j.students;
+    if(T.mod===mid){if(on)T.orig[id]=true;else delete T.orig[id];
+      var row=box&&box.closest('.arow');var st=j.students.filter(function(x){return x.id===id})[0];
+      if(row&&st){var tmp=document.createElement('div');tmp.innerHTML=attRow(st);row.className=tmp.firstChild.className;row.querySelector('.mt').textContent=tmp.querySelector('.mt').textContent;row.querySelector('.pp').textContent=tmp.querySelector('.pp').textContent;}}
+  }).catch(function(e){
+    if(T.mod===mid){T.sel[id]=!on;if(box){box.checked=!on;var r=box.closest('.arow');if(r)r.classList.toggle('on',!on);}}
+    var am=document.getElementById('attMsg');if(am)msg(am,'err','Not saved: '+e.message+' Please try that tick again.');
+  }).then(function(){
+    if(--T.n<=0){T.busy=false;saveBar();var am=document.getElementById('attMsg');if(am&&!am.querySelector('.err'))am.innerHTML='';}
+  });
 }
 function renderT(){
   var el=document.getElementById('tbody'); if(!el)return;
@@ -437,9 +453,9 @@ function renderT(){
     el.innerHTML='<div class="stats"><div class="stat"><b>'+st.length+'</b><span>Students</span></div><div class="stat"><b>'+avg+'%</b><span>Average progress</span></div></div>'+
      '<div class="card" style="margin-bottom:14px"><div class="tools"><div class="full"><label>Module taught</label><select id="attMod">'+C.modules.map(function(m){return '<option value="'+m.id+'"'+(m.id===T.mod?' selected':'')+'>'+m.n+'. '+esc(m.title)+'</option>';}).join('')+'</select></div>'+
      '<div><label>Class date</label><input type="date" id="attDate" value="'+todayStr()+'" max="'+todayStr()+'"></div><div><label>Find a student</label><input type="search" id="attQ" placeholder="Type a name" autocomplete="off"></div></div></div>'+
-     '<p class="sub" style="margin:0 0 10px">Tick only the students who were in class. Those who attend most, and most recently, are listed first.</p>'+
+     '<p class="sub" style="margin:0 0 10px">Tick only the students who were in class. Each tick saves instantly. Those who attend most, and most recently, are listed first.</p>'+
      '<div id="attList">'+(st.length?st.map(attRow).join(''):'<div class="msg info">No students have registered yet.</div>')+'</div><div id="attMsg"></div>'+
-     '<div class="savebar"><button class="btn pri" id="attSave" data-act="attsave" disabled>Tick the students who attended</button></div>';
+     '<div class="savebar"><div id="attSave" class="savestat"></div></div>';
     saveBar();return;
   }
   if(T.tab==='students'){
@@ -503,21 +519,14 @@ document.addEventListener('submit',function(ev){
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act],[data-tab],[data-resetpw],[data-next]'); if(!t)return;
   if(t.dataset.next){ls('dp_next',t.dataset.next);return;}
-  if(t.dataset.act==='attsave'){
-    var add=[],rm=[];(T.students||[]).forEach(function(x){var on=!!T.sel[x.id],was=!!T.orig[x.id];if(on&&!was)add.push(x.id);if(!on&&was)rm.push(x.id);});
-    if(!add.length&&!rm.length)return;
-    var cd=(document.getElementById('attDate')||{}).value||todayStr(), am=document.getElementById('attMsg');
-    busy(t,true,'Saving');
-    api('tMark',{moduleId:T.mod,add:add,remove:rm,classDate:cd}).then(function(j){T.students=j.students;setSel();renderT();var m2=document.getElementById('attMsg');msg(m2,'ok','Saved. '+add.length+' marked present'+(rm.length?', '+rm.length+' removed':'')+'.');window.scrollTo(0,document.body.scrollHeight);}).catch(function(e){busy(t,false);msg(am,'err',e.message);});
-  }
-  else if(t.dataset.act==='logout'){api('logout').catch(function(){}).then(function(){clearSession();go('#/');render();});}
+  if(t.dataset.act==='logout'){api('logout').catch(function(){}).then(function(){clearSession();go('#/');render();});}
   else if(t.dataset.act==='print'){window.print();}
   else if(t.dataset.tab){T.tab=t.dataset.tab;if(T.tab!=='schedule'){T.students=null;T.mod=null;}render();}
   else if(t.dataset.resetpw){var pw=prompt('New password for '+t.dataset.nm+' (min 8 characters):');if(pw){api('tResetPassword',{userId:t.dataset.resetpw,password:pw}).then(function(){alert('Password changed. Tell the student their new password.');}).catch(function(e){alert(e.message);});}}
 });
 document.addEventListener('change',function(ev){
   if(ev.target.hasAttribute&&ev.target.hasAttribute('data-showpw')){var pi=ev.target.closest('label').previousElementSibling;if(pi&&pi.tagName==='INPUT')pi.type=ev.target.checked?'text':'password';}
-  if(ev.target.hasAttribute&&ev.target.hasAttribute('data-att')){T.sel[ev.target.getAttribute('data-att')]=ev.target.checked;ev.target.closest('.arow').classList.toggle('on',ev.target.checked);saveBar();}
+  if(ev.target.hasAttribute&&ev.target.hasAttribute('data-att')){T.sel[ev.target.getAttribute('data-att')]=ev.target.checked;ev.target.closest('.arow').classList.toggle('on',ev.target.checked);var am0=document.getElementById('attMsg');if(am0)am0.innerHTML='';saveBar();autoSave(ev.target.getAttribute('data-att'),ev.target.checked,ev.target);}
   if(ev.target.id==='attMod'){T.mod=ev.target.value;ls('egp_tmod',T.mod);setSel();var l=document.getElementById('attList');if(l)l.innerHTML=(T.students||[]).map(attRow).join('');var q=document.getElementById('attQ');if(q)q.value='';saveBar();var am=document.getElementById('attMsg');if(am)am.innerHTML='';}
   if(ev.target.hasAttribute&&ev.target.hasAttribute('data-actdone')){var c=ev.target.closest('.act');actSave(c);}
   if(ev.target.type==='radio'){var grp=ev.target.closest('.q');if(grp)grp.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('on',o.querySelector('input').checked);});}
