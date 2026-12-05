@@ -136,6 +136,16 @@ input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);
 .opt input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:none}
 .opt.on{border-color:var(--accent);background:var(--accent-soft)}
 .opt.good{border-color:var(--ok);background:#DCFCE7}.opt.bad{border-color:var(--err);background:#FEE2E2}
+.act{background:var(--accent-soft);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:var(--r);padding:14px 16px;margin:20px 0}
+.act .ah{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.act .kb{background:var(--accent);color:#fff;border-radius:999px;font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;font-weight:700}
+.act.kS{border-left-color:#b8892a;background:#FFF8E6}.act.kS .kb{background:#b8892a}
+.act.kP{border-left-color:#6b7a99;background:var(--soft)}.act.kP .kb{background:#6b7a99}
+.act p{margin:6px 0 10px}
+.act textarea{min-height:84px;background:#fff}
+.actdone{display:flex;gap:10px;align-items:center;font-weight:600;margin-top:8px;cursor:pointer;min-height:44px}
+.actdone input{width:20px;height:20px;accent-color:var(--accent)}
+.act.isdone{border-color:var(--ok);border-left-color:var(--ok)}
 .qh{font-size:1.2rem;color:var(--accent-dim);margin:30px 0 4px}
 .autosave{font-size:.8rem;color:var(--grey);margin-top:6px}
 /* dashboard */
@@ -246,13 +256,13 @@ function vHome(){
      '<div class="st"><div class="dot">🏜️</div><b>WILDERNESS</b><span>Renewing the mind</span></div>'+
      '<div class="st"><div class="dot">⛰️</div><b>PROMISED LAND</b><span>A life of dominion on earth</span></div>'+
    '</div></div></section>'+
-  '<section class="blk"><div class="wrap"><h2>What, Why, How</h2><p class="sub">Fourteen modules in three parts. Each one has a lesson, scripture, exercises and a module check.</p><div class="parts">'+parts+'</div></div></section>'+
+  '<section class="blk"><div class="wrap"><h2>What, Why, How</h2><p class="sub">Fourteen modules in three parts. Each one has a lesson, scripture and short activities to get you thinking and talking.</p><div class="parts">'+parts+'</div></div></section>'+
   '<section class="blk" style="background:var(--soft);border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div class="wrap"><h2>The theme</h2><div class="narrow" style="margin:0;padding:0;max-width:760px">'+
    '<p class="prose">In Luke 19, Jesus, who came to set captives free, sends two disciples to loose a tied colt that nobody had ever ridden. If anyone asks why, they are to say: <em>the Lord has need of him.</em> The colt was not loosed to roam; it was loosed to carry the King.</p>'+
    '<p class="prose">In the same way God told Pharaoh, “Let my people go, <strong>that they may serve me</strong>.” Many were loosed from Egypt but never entered the promise because they never understood why they were loosed. This program is built to make sure you do.</p></div></div></section>'+
   '<section class="blk"><div class="wrap"><h2>The modules</h2><p class="sub">Read free. Create an account to complete the modules and track your progress.</p>'+moduleGrid()+'</div></section>'+
   '<section class="blk"><div class="wrap"><div class="how"><div><h2>Made for your phone</h2><p class="prose">Every module and the complete manual are available as PDFs sized for a phone screen: large clear type, one idea per screen, no pinching or zooming.</p><div class="btns"><a class="btn pri" href="#/downloads">Get the PDFs</a></div></div>'+
-   '<div class="card"><b>How it works</b><ol style="margin:10px 0 0 20px;color:var(--grey)"><li>Read the lesson online or download the PDF.</li><li>Learn the memory verse and do the exercises.</li><li>Complete the module check and submit your answers.</li><li>The module is marked complete and your progress is saved.</li><li>Finish all 14 modules and get your certificate.</li></ol></div></div></div></section>';
+   '<div class="card"><b>How it works</b><ol style="margin:10px 0 0 20px;color:var(--grey)"><li>Read the lesson online or download the PDF.</li><li>Learn the memory verse.</li><li>Do the short activities as you go: discussion questions, scenarios and moments to reflect.</li><li>Mark the module complete and your progress is saved.</li><li>Finish all 14 modules and get your certificate.</li></ol></div></div></div></section>';
 }
 function stPill(id){return S.subs[id]?'<span class="st-pill ok">Completed ✓</span>':'';}
 function moduleGrid(){
@@ -273,24 +283,35 @@ function blockHtml(b){
     return '<div class="verse"><div class="ref">'+esc(b.ref)+' · KJV</div><div class="tx">'+b.parts.map(function(p){return (multi?'<sup>'+p[0]+'</sup>':'')+esc(p[1]);}).join(' ')+'</div></div>';}
   return '';
 }
+function actKey(id){return 'egp_act_'+(S.user?S.user.id:'x')+'_'+id;}
+function actState(id){try{return JSON.parse(ls(actKey(id))||'{}')||{};}catch(e){return {};}}
+function actCount(m){var n=0;m.sections.forEach(function(s){n+=s.acts.length;});return n;}
+function actDone(m){var st=actState(m.id),n=0;Object.keys(st).forEach(function(k){if(st[k]&&st[k].d)n++;});return n;}
+function actHtml(m,a,idx){
+  var st=actState(m.id)[idx]||{};
+  return '<div class="act k'+a.k+'" data-aid="'+idx+'" data-mid="'+m.id+'"><div class="ah"><span class="kb">'+esc(a.kind)+'</span><b>'+esc(a.t)+'</b></div><p>'+fmt(a.q)+'</p>'+
+   '<textarea data-actnote placeholder="Jot your thoughts here (optional, private, saved on this device)">'+esc(st.n||'')+'</textarea>'+
+   '<label class="actdone"><input type="checkbox" data-actdone'+(st.d?' checked':'')+'><span>I\'ve done this activity</span></label></div>';
+}
 function vModule(id){
   var m=mod(id); if(!m)return vNotFound();
   var i=C.modules.indexOf(m), prev=C.modules[i-1], next=C.modules[i+1], s=S.subs[id];
-  var action;
-  if(!S.user) action='<a class="btn gold" href="#/login" data-next="#/test/'+id+'">Sign in to complete this module</a>';
+  var total=actCount(m), done=actDone(m), action;
+  if(!S.user) action='<a class="btn gold" href="#/login" data-next="#/module/'+id+'">Sign in to complete this module</a>';
   else if(S.user.role==='teacher') action='';
-  else if(s) action='<span class="st-pill ok" style="position:static;padding:10px 14px;font-size:.9rem">Completed ✓</span><a class="btn pri" href="#/results/'+id+'">View my answers</a><a class="btn ghost" href="#/test/'+id+'">Edit my answers</a>';
-  else action='<a class="btn pri" href="#/test/'+id+'">Complete this module</a>';
+  else if(s) action='<span class="st-pill ok" style="position:static;padding:10px 14px;font-size:.9rem">Completed ✓ '+dt(s.completedAt||s.submittedAt)+'</span>';
+  else action='<button class="btn pri" data-act="complete" data-id="'+id+'">Complete this module</button>';
+  var ai=0;
   return '<div class="narrow"><div class="crumbs"><a href="#/">Home</a> / <a href="#/modules">Modules</a> / Module '+m.n+'</div>'+
    '<div class="lesson-head"><div class="n">'+esc(C.parts[m.part].name.toUpperCase())+' · MODULE '+m.n+'</div><h1>'+esc(m.title)+'</h1><p class="tg">'+esc(m.tagline)+'</p>'+
    '<div class="btns"><a class="btn pri sm" href="pdf/'+encodeURI(m.pdf.file)+'" download>⬇ Phone PDF ('+m.pdf.pages+' pages)</a><a class="btn ghost sm" href="#/downloads">All downloads</a></div></div>'+
    '<div class="verse mem"><div class="ref">Memory verse · '+esc(m.verse.ref)+'</div><div class="tx">'+esc(m.verse.text)+'</div></div>'+
    '<div class="box"><h3>By the end of this module you will</h3><ul>'+m.objectives.map(function(o){return '<li>'+esc(o)+'</li>';}).join('')+'</ul></div>'+
-   '<div class="prose">'+m.sections.map(function(sec){return '<h2>'+esc(sec.h)+'</h2>'+sec.b.map(blockHtml).join('');}).join('')+'</div>'+
+   '<div class="msg info" style="margin:14px 0">This lesson has <strong>'+total+' short activities</strong>: discussion questions, real-life scenarios and moments to pause. Do them as you read, alone or with others. They are not a test.</div>'+
+   '<div class="prose">'+m.sections.map(function(sec){return '<h2>'+esc(sec.h)+'</h2>'+sec.b.map(blockHtml).join('')+sec.acts.map(function(a){return actHtml(m,a,ai++);}).join('');}).join('')+'</div>'+
    '<div class="box"><h3>Key scriptures to study</h3><p style="margin-bottom:8px;color:var(--grey)">Read these in your own Bible this week.</p><ul class="refs">'+m.scriptures.map(function(r){return '<li>'+esc(r)+'</li>';}).join('')+'</ul></div>'+
    '<div class="box"><h3>Go further</h3><p>'+esc(m.further)+'</p></div>'+
-   '<div class="box"><h3>Exercises</h3>'+m.exercises.map(function(e,k){return '<p style="margin:8px 0"><strong>'+(k+1)+'. '+esc(e.t)+'.</strong> '+fmt(e.q)+'</p>';}).join('')+'<p style="color:var(--grey);margin-top:10px">You will write your answers on the module check page to complete this module. Nothing is graded.</p></div>'+
-   '<div class="btns" style="margin:20px 0">'+action+'</div>'+
+   '<div class="box" id="completeBox"><h3>Finish this module</h3><p class="sub" style="margin:0 0 10px" id="actCount">Activities done: '+done+' of '+total+'</p><div class="btns" style="margin:0">'+action+'</div><div id="fmsg"></div></div>'+
    '<div class="pager">'+(prev?'<a class="btn ghost" href="#/module/'+prev.id+'">← '+esc(prev.title)+'</a>':'<span></span>')+(next?'<a class="btn ghost" href="#/module/'+next.id+'">'+esc(next.title)+' →</a>':'<a class="btn gold" href="#/dashboard">Finish</a>')+'</div></div>';
 }
 function vLogin(){
@@ -322,47 +343,6 @@ function vForgot(){
 }
 function needLogin(next){ if(next)ls('dp_next',next); go('#/login'); return ''; }
 
-function draftKey(id){return 'dp_draft_'+(S.user?S.user.id:'x')+'_'+id;}
-function vTest(id){
-  var m=mod(id); if(!m)return vNotFound();
-  if(!S.user)return needLogin('#/test/'+id);
-  if(S.user.role==='teacher')return '<div class="narrow"><div class="msg info">Teachers do not complete modules.</div></div>';
-  var s=S.subs[id];
-  var d=JSON.parse(ls(draftKey(id))||'null')||{};
-  var h='<div class="narrow"><div class="crumbs"><a href="#/module/'+id+'">← Module '+m.n+': '+esc(m.title)+'</a></div><h1 style="font-size:2rem">Module '+m.n+' check</h1>'+
-   '<p class="sub">Answer every question to complete this module. Nothing is graded: completing the module is what is tracked. After you submit you will see which multiple choice answers were right.</p>'+
-   (s?'<div class="msg info">You have already completed this module. You can update your answers and submit again.</div>':'')+
-   '<form data-form="test" data-id="'+id+'"><div class="qh">Part A · Multiple choice</div>';
-  m.mcq.forEach(function(q,i){
-    h+='<div class="q"><div class="qt">'+(i+1)+'. '+esc(q.q)+'</div>'+q.o.map(function(o,j){var on=String(d.mcq&&d.mcq[i])===String(j);
-      return '<label class="opt'+(on?' on':'')+'"><input type="radio" name="mcq'+i+'" value="'+j+'"'+(on?' checked':'')+'><span>'+esc(o)+'</span></label>';}).join('')+'</div>';});
-  h+='<div class="qh">Part B · Exercises</div>';
-  m.exercises.forEach(function(e,i){h+='<div class="q"><div class="qt">'+(i+1)+'. '+esc(e.t)+'</div><p style="color:var(--grey);margin-bottom:8px">'+fmt(e.q)+'</p><textarea name="ex'+i+'" placeholder="Write your answer here">'+esc(d.ex&&d.ex[i]||'')+'</textarea></div>';});
-  h+='<div class="qh">Part C · Written questions</div>';
-  m.essay.forEach(function(e,i){h+='<div class="q"><div class="qt">'+(i+1)+'. '+fmt(e.q)+'</div><textarea name="es'+i+'" style="min-height:170px" placeholder="Write your answer here">'+esc(d.es&&d.es[i]||'')+'</textarea></div>';});
-  h+='<div class="autosave" id="autosave">Your answers are saved on this device as you type.</div><div class="btns"><button class="btn pri" type="submit">'+(s?'Save my answers':'Complete this module')+'</button><a class="btn ghost" href="#/module/'+id+'">Back to lesson</a></div><div id="fmsg"></div></form><div style="height:60px"></div></div>';
-  return h;
-}
-function mcqReview(m,s,teacher){
-  return m.mcq.map(function(q,i){var r=s.mcqResult[i]||{};
-    return '<div class="q"><div class="qt">'+(i+1)+'. '+esc(q.q)+'</div>'+q.o.map(function(o,j){var cls='';
-      if(j===r.chosen)cls=r.correct?'good':'bad'; else if(teacher&&j===r.correctIndex)cls='good';
-      return '<div class="opt '+cls+'"><span>'+(j===r.chosen?'● ':'○ ')+esc(o)+(j===r.chosen?(r.correct?' ✓':' ✗'):'')+(teacher&&j===r.correctIndex&&j!==r.chosen?' (correct answer)':'')+'</span></div>';}).join('')+'</div>';}).join('');
-}
-function vResults(id){
-  var m=mod(id); if(!m)return vNotFound();
-  if(!S.user)return needLogin('#/results/'+id);
-  var s0=S.subs[id]; if(!s0)return '<div class="narrow"><div class="msg info">Not completed yet. <a href="#/test/'+id+'">Complete this module</a>.</div></div>';
-  setTimeout(function(){api('mySubmission',{id:s0.id}).then(function(j){var el=document.getElementById('resBody');if(el)el.innerHTML=resBody(m,j.submission);}).catch(function(e){var el=document.getElementById('resBody');if(el)msg(el,'err',e.message);});},0);
-  return '<div class="narrow"><div class="crumbs"><a href="#/dashboard">← My progress</a></div><h1 style="font-size:2rem">Module '+m.n+' answers</h1><div id="resBody"><p class="sub"><span class="spin"></span> Loading…</p></div></div>';
-}
-function resBody(m,s){
-  var h='<div class="msg ok">✓ Module completed '+dt(s.completedAt||s.submittedAt)+'.</div><div class="btns"><a class="btn ghost" href="#/test/'+m.id+'">Edit my answers</a>'+(m.n<C.modules.length?'<a class="btn pri" href="#/module/'+C.modules[m.n].id+'">Next module →</a>':'<a class="btn pri" href="#/dashboard">My progress</a>')+'</div>';
-  h+='<div class="qh">Part A · Multiple choice</div>'+mcqReview(m,s,false);
-  h+='<div class="qh">Part B · Exercises</div>'+m.exercises.map(function(e,i){return '<div class="q"><div class="qt">'+(i+1)+'. '+esc(e.t)+'</div><div class="ans">'+esc(s.exercises[i])+'</div></div>';}).join('');
-  h+='<div class="qh">Part C · Written</div>'+m.essay.map(function(e,i){return '<div class="q"><div class="qt">'+(i+1)+'. '+fmt(e.q)+'</div><div class="ans">'+esc(s.essays[i])+'</div></div>';}).join('');
-  return h;
-}
 function vDashboard(){
   if(!S.user)return needLogin('#/dashboard');
   if(S.user.role==='teacher'){go('#/teacher');return '';}
@@ -373,7 +353,7 @@ function vDashboard(){
   if(done===total)h+='<div class="msg ok">Congratulations! You have completed the program. <a href="#/certificate"><strong>View your certificate</strong></a></div>';
   h+='<div class="tablewrap" style="margin-top:18px"><table><tr><th>Module</th><th>Status</th><th></th></tr>'+C.modules.map(function(m){var s=S.subs[m.id];
     var st=s?'<span style="color:#146c37">✓ Completed '+dt(s.completedAt||s.submittedAt)+'</span>':'<span style="color:var(--grey)">Not completed</span>';
-    var act=s?'<a href="#/results/'+m.id+'">View</a>':'<a href="#/module/'+m.id+'">Start</a>';
+    var act=s?'<a href="#/module/'+m.id+'">Review</a>':'<a href="#/module/'+m.id+'">Start</a>';
     return '<tr><td><strong>'+m.n+'.</strong> '+esc(m.title)+'</td><td>'+st+'</td><td>'+act+'</td></tr>';}).join('')+'</table></div><div style="height:60px"></div></div>';
   return h;
 }
@@ -413,21 +393,8 @@ function renderT(){
     return;
   }
   var rows=(T.list||[]).slice().sort(function(a,b){return a.completedAt<b.completedAt?1:-1;});
-  el.innerHTML=rows.length?'<div class="tablewrap"><table><tr><th>Student</th><th>Module</th><th>Completed</th><th></th></tr>'+rows.map(function(s){return '<tr><td><strong>'+esc(s.name)+'</strong><br><span style="color:var(--grey)">'+esc(s.email)+'</span></td><td>'+s.moduleN+'. '+esc(s.title)+'</td><td>'+dt(s.completedAt)+'</td><td><a class="btn pri sm" href="#/answers/'+esc(s.id)+'">View answers</a></td></tr>';}).join('')+'</table></div>':'<div class="msg info">No modules completed yet.</div>';
+  el.innerHTML=rows.length?'<div class="tablewrap"><table><tr><th>Student</th><th>Module</th><th>Completed</th></tr>'+rows.map(function(s){return '<tr><td><strong>'+esc(s.name)+'</strong><br><span style="color:var(--grey)">'+esc(s.email)+'</span></td><td>'+s.moduleN+'. '+esc(s.title)+'</td><td>'+dt(s.completedAt)+'</td></tr>';}).join('')+'</table></div>':'<div class="msg info">No modules completed yet.</div>';
 }
-function vAnswers(id){
-  if(!S.user||S.user.role!=='teacher')return needLogin('#/answers/'+id);
-  setTimeout(function(){api('tGet',{id:id}).then(function(j){var el=document.getElementById('gBody');if(el)el.innerHTML=answersView(j.submission);}).catch(function(e){var el=document.getElementById('gBody');if(el)msg(el,'err',e.message);});},0);
-  return '<div class="narrow"><div class="crumbs"><a href="#/teacher">← Teacher area</a></div><div id="gBody"><p class="sub"><span class="spin"></span> Loading…</p></div></div>';
-}
-function answersView(s){
-  var m=mod(s.moduleId), h='<h1 style="font-size:1.8rem">Module '+m.n+': '+esc(m.title)+'</h1><p class="sub">'+esc(s.name)+' · '+esc(s.email)+' · completed '+dt(s.completedAt)+'</p>';
-  h+='<div class="qh">Part A · Multiple choice</div>'+mcqReview(m,s,true);
-  h+='<div class="qh">Part B · Exercises</div>'+m.exercises.map(function(e,i){return '<div class="q"><div class="qt">'+(i+1)+'. '+esc(e.t)+'</div><div class="ans">'+esc(s.exercises[i])+'</div></div>';}).join('');
-  h+='<div class="qh">Part C · Written</div>'+m.essay.map(function(e,i){return '<div class="q"><div class="qt">'+(i+1)+'. '+fmt(e.q)+'</div><div class="ans">'+esc(s.essays[i])+'</div></div>';}).join('');
-  return h+'<div style="height:60px"></div>';
-}
-
 /* ---------- router ---------- */
 function render(){
   nav();
@@ -440,13 +407,11 @@ function render(){
       case 'login':v=vLogin();break;
       case 'register':v=vRegister();break;
       case 'forgot':v=vForgot();break;
-      case 'test':v=vTest(p[1]);break;
-      case 'results':v=vResults(p[1]);break;
+      case 'test':case 'results':go('#/module/'+p[1]);return;
       case 'dashboard':v=vDashboard();break;
       case 'certificate':v=vCertificate();break;
       case 'downloads':v=vDownloads();break;
       case 'teacher':v=vTeacher();break;
-      case 'answers':v=vAnswers(p[1]);break;
       default:v=vNotFound();
     }
   }catch(e){v='<div class="narrow"><div class="msg err" style="margin-top:40px">'+esc(e.message)+'</div></div>';}
@@ -473,37 +438,37 @@ document.addEventListener('submit',function(ev){
     api('register',p).then(function(j){j.submissions=[];afterLogin(j);}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='forgot'){busy(btn,true,'Sending');api('forgot',{email:o.email}).then(function(){busy(btn,false);msg(out,'ok','If that email has an account, a code is on its way. Enter it below.');var rf=document.getElementById('resetForm');rf.classList.remove('hide');rf.querySelector('[name=email]').value=o.email;}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});}
   else if(kind==='reset'){busy(btn,true,'Saving');var o2=fd(f);api('reset',{email:o2.email,code:o2.code,password:o2.password}).then(function(j){return api('me').then(function(m){j.submissions=m.submissions;return j;});}).then(afterLogin).catch(function(e){busy(btn,false);msg(document.getElementById('fmsg2'),'err',e.message);});}
-  else if(kind==='test'){
-    var id=f.getAttribute('data-id'), m=mod(id), mcq=[],ex=[],es=[];
-    m.mcq.forEach(function(q,i){mcq.push(o['mcq'+i]===undefined?null:o['mcq'+i]);});
-    m.exercises.forEach(function(e,i){ex.push((o['ex'+i]||'').trim());});
-    m.essay.forEach(function(e,i){es.push((o['es'+i]||'').trim());});
-    if(!confirm('Submit your answers and complete Module '+m.n+'?'))return;
-    busy(btn,true,'Submitting');
-    api('submit',{moduleId:id,mcq:mcq,exercises:ex,essays:es}).then(function(j){indexSubs(j.submissions);ls(draftKey(id),null);go('#/results/'+id);}).catch(function(e){busy(btn,false);msg(out,'err',e.message);});
-  }
 });
 document.addEventListener('click',function(ev){
   var t=ev.target.closest('[data-act],[data-tab],[data-resetpw],[data-next]'); if(!t)return;
   if(t.dataset.next){ls('dp_next',t.dataset.next);return;}
-  if(t.dataset.act==='logout'){api('logout').catch(function(){}).then(function(){clearSession();go('#/');render();});}
+  if(t.dataset.act==='complete'){
+    var cid=t.dataset.id, cm=mod(cid), left=actCount(cm)-actDone(cm), co=document.getElementById('fmsg');
+    if(left>0){msg(co,'err','Please work through the activities first. '+left+' still to mark as done.');return;}
+    busy(t,true,'Saving');
+    api('complete',{moduleId:cid}).then(function(j){indexSubs(j.submissions);render();}).catch(function(e){busy(t,false);msg(co,'err',e.message);});
+  }
+  else if(t.dataset.act==='logout'){api('logout').catch(function(){}).then(function(){clearSession();go('#/');render();});}
   else if(t.dataset.act==='print'){window.print();}
   else if(t.dataset.tab){T.tab=t.dataset.tab;T.list=null;render();}
   else if(t.dataset.resetpw){var pw=prompt('New password for '+t.dataset.nm+' (min 8 characters):');if(pw){api('tResetPassword',{userId:t.dataset.resetpw,password:pw}).then(function(){alert('Password changed. Tell the student their new password.');}).catch(function(e){alert(e.message);});}}
 });
 document.addEventListener('change',function(ev){
   if(ev.target.hasAttribute&&ev.target.hasAttribute('data-showpw')){var pi=ev.target.closest('label').previousElementSibling;if(pi&&pi.tagName==='INPUT')pi.type=ev.target.checked?'text':'password';}
+  if(ev.target.hasAttribute&&ev.target.hasAttribute('data-actdone')){var c=ev.target.closest('.act');actSave(c);}
   if(ev.target.type==='radio'){var grp=ev.target.closest('.q');if(grp)grp.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('on',o.querySelector('input').checked);});}
 });
 var saveT;
+function actSave(c){
+  var mid=c.getAttribute('data-mid'), idx=c.getAttribute('data-aid'), st=actState(mid);
+  st[idx]={n:c.querySelector('[data-actnote]').value,d:c.querySelector('[data-actdone]').checked?1:0};
+  ls(actKey(mid),JSON.stringify(st));
+  c.classList.toggle('isdone',!!st[idx].d);
+  var m=mod(mid),el=document.getElementById('actCount');if(el)el.textContent='Activities done: '+actDone(m)+' of '+actCount(m);
+}
 document.addEventListener('input',function(ev){
-  var f=ev.target.closest('form[data-form=test]'); if(!f)return;
-  clearTimeout(saveT);saveT=setTimeout(function(){
-    var id=f.getAttribute('data-id'),m=mod(id),o=fd(f),d={mcq:[],ex:[],es:[]};
-    m.mcq.forEach(function(q,i){d.mcq.push(o['mcq'+i]===undefined?null:o['mcq'+i]);});
-    m.exercises.forEach(function(e,i){d.ex.push(o['ex'+i]||'');});m.essay.forEach(function(e,i){d.es.push(o['es'+i]||'');});
-    ls(draftKey(id),JSON.stringify(d));var a=document.getElementById('autosave');if(a)a.textContent='Draft saved on this device.';
-  },500);
+  var c=ev.target.closest&&ev.target.closest('.act'); if(!c||!ev.target.hasAttribute('data-actnote'))return;
+  clearTimeout(saveT);saveT=setTimeout(function(){actSave(c);},400);
 });
 window.addEventListener('hashchange',render);
 
